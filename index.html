@@ -443,40 +443,21 @@ async function reloadSheet() {
       loaded.push({id,name,image,setKey});
     }
 
-    // 2弾パラレルカード（画像は後日追加）
+    // 2弾パラレルカード（画像は後日追加・通常カードの後ろにまとめて表示）
     const parallelNumbers = [42,43,44,45,66,67,68,69,18,40,41,64,65,85];
-    const parallelIds = new Set();
-    const withParallels = [];
-    for (const card of loaded) {
-      withParallels.push(card);
-      if (card.setKey !== "e2") continue;
-      const baseNumber = card.id.replace(/^E2-0?/, "");
-      if (parallelNumbers.includes(Number(baseNumber))) {
-        const parallelId = "E2-" + Number(baseNumber) + "P";
-        if (!parallelIds.has(parallelId)) {
-          withParallels.push({
-            id: parallelId,
-            name: (card.name || ("カード " + Number(baseNumber))) + "（パラレル）",
-            image: "",
-            setKey: "e2"
-          });
-          parallelIds.add(parallelId);
-        }
-      }
-    }
-    // 通常版のデータに欠番があっても、指定14枚は必ず仮登録する
+    const withParallels = [...loaded];
     for (const number of parallelNumbers) {
       const parallelId = "E2-" + number + "P";
-      if (!parallelIds.has(parallelId)) {
-        const base = loaded.find(card => card.setKey === "e2" && card.id.replace(/^E2-0?/, "") === String(number));
-        withParallels.push({
-          id: parallelId,
-          name: (base?.name || ("カード " + number)) + "（パラレル・画像準備中）",
-          image: "",
-          setKey: "e2"
-        });
-        parallelIds.add(parallelId);
-      }
+      const base = loaded.find(card =>
+        card.setKey === "e2" &&
+        Number(card.id.replace(/^E2-0?/, "")) === number
+      );
+      withParallels.push({
+        id: parallelId,
+        name: (base?.name || ("カード " + number)) + "（パラレル）",
+        image: "",
+        setKey: "e2"
+      });
     }
     allCards = withParallels;
     message.textContent = loaded.length
