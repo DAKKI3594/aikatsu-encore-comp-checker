@@ -298,8 +298,7 @@ footer {
 </div>
 
 <script>
-const CSV_URL =
-"https://docs.google.com/spreadsheets/d/e/2PACX-1vTFfkMdJchJ3HBmOdF-Ai6IzhmbJiMHIU6naC10iZIc0BXYmGltmyhzy41milF8JG570C1TAPbszRes/pub?output=csv";
+const CSV_URL = "./cards.csv.gz.b64";
 
 const STORAGE_PREFIX = "aikatsu-encore-new-v1-";
 const SET_NAMES = {
@@ -408,10 +407,18 @@ async function reloadSheet() {
   message.textContent = "カード情報を読み込んでいます…";
 
   try {
-    const response = await fetch(CSV_URL + "&_=" + Date.now());
-    if(!response.ok) throw new Error("CSVを取得できませんでした");
+    const response = await fetch(CSV_URL + "?_=" + Date.now());
+    if(!response.ok) throw new Error("カードデータを取得できませんでした");
 
-    const csv = await response.text();
+    const encoded = (await response.text()).trim();
+    const binary = atob(encoded);
+    const compressed = new Uint8Array(binary.length);
+    for(let i=0;i<binary.length;i++) compressed[i] = binary.charCodeAt(i);
+    if(typeof DecompressionStream === "undefined") {
+      throw new Error("このブラウザはデータ展開に対応していません");
+    }
+    const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream("gzip"));
+    const csv = await new Response(stream).text();
     const rows = parseCSV(csv);
     if(rows.length < 2) throw new Error("シートにカード情報がありません");
 
