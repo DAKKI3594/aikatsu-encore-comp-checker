@@ -474,6 +474,17 @@ async function reloadSheet() {
       });
     }
     allCards = withParallels;
+
+    // たまごっちカード名の表記修正
+    const nameCorrections = {
+      "たまごっちネイビーサンダル": "たまごっちスカイサンダル",
+      "たまごっちプラネットトップス": "たまごっちプラネッツワンショルダー",
+      "たまごっちプラネットスカート": "たまごっちプラネッツスカート",
+      "たまごっちプラネットサンダル": "たまごっちプラネッツサンダル"
+    };
+    for (const card of allCards) {
+      if (nameCorrections[card.name]) card.name = nameCorrections[card.name];
+    }
     message.textContent = loaded.length
       ? loaded.length + "枚のカードを読み込みました"
       : "カードが見つかりません。弾の列を確認してください。";
