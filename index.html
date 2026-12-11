@@ -224,6 +224,11 @@ footer {
   body { max-width:900px; margin:auto; }
   #cards { grid-template-columns:repeat(4,minmax(0,1fr)); }
 }
+
+/* ページ先頭へ戻るボタン（trade checkerと同じ動き） */
+.backToTop{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:30;width:48px;height:48px;border:1px solid #b9ddfa;border-radius:50%;background:#ffffffed;color:#4b9bd1;font-size:24px;font-weight:800;box-shadow:0 3px 12px #4776a533;display:grid;place-items:center;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .2s,transform .2s,visibility .2s;backdrop-filter:blur(6px)}
+.backToTop.visible{opacity:1;visibility:visible;transform:translateY(0)}
+.backToTop:active{background:#e4f5ff;transform:translateY(1px)}
 </style>
 </head>
 
@@ -284,6 +289,8 @@ footer {
 <main id="cards"></main>
 
 <footer>アイカツ！アンコール コンプチェッカー</footer>
+
+<button class="backToTop" id="backToTop" type="button" aria-label="ページの先頭に戻る" title="ページの先頭に戻る">↑</button>
 
 <div id="listPreview">
   <div class="previewBox">
@@ -859,6 +866,14 @@ function scheduleCloudSave() {
 }
 
 window.applyAllData = applyAllData;
+
+const backToTop = document.getElementById("backToTop");
+window.addEventListener("scroll", () => {
+  backToTop.classList.toggle("visible", window.scrollY > 300);
+}, {passive:true});
+backToTop.addEventListener("click", () => {
+  window.scrollTo({top:0, behavior:"smooth"});
+});
 
 reloadSheet();
 </script>
