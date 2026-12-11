@@ -450,6 +450,13 @@ async function reloadSheet() {
       loaded.push({id,name,image,setKey});
     }
 
+    // 1弾のパラレルカード名に表記を追加
+    for (const card of loaded) {
+      if (card.setKey === "e1" && /^E1-\d+P$/i.test(card.id) && !card.name.includes("（パラレル）")) {
+        card.name += "（パラレル）";
+      }
+    }
+
     // 2弾パラレルカード（画像は後日追加・通常カードの後ろにまとめて表示）
     const parallelNumbers = [42,43,44,45,66,67,68,69,18,40,41,64,65,85];
     const withParallels = [...loaded];
