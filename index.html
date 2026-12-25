@@ -664,6 +664,7 @@ function loadCanvasImage(url) {
 
 /* 求・譲・未所持リスト画像作成 */
 async function makeList(type) {
+  const setOrder = ["e1","e2","e3","e4","e5","e6","promo"];
   const cards = allCards.filter(card => {
     if(currentSet !== "all" && card.setKey !== currentSet) return false;
 
@@ -674,6 +675,9 @@ async function makeList(type) {
     if(type === "none") return s.type === "none";
 
     return false;
+  }).sort((a,b) => {
+    const setDiff = setOrder.indexOf(a.setKey) - setOrder.indexOf(b.setKey);
+    return setDiff || allCards.indexOf(a) - allCards.indexOf(b);
   });
 
   if(!cards.length) {
