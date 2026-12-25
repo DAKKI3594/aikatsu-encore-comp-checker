@@ -458,17 +458,29 @@ async function reloadSheet() {
     }
 
     // 2弾パラレルカード（画像をGitHub Pagesから読み込み）
-    const parallelNumbers = [42,43,44,45,66,67,68,69,18,40,41,64,65,85];
+    const parallelNames = {
+      18: "エンジェルアリス",
+      41: "スノープリンセス",
+      43: "ソウルマリオネット",
+      45: "ローズボンボントップス",
+      47: "ローズボンボンボトムス",
+      49: "ローズボンボンブーツ",
+      51: "ローズボンボンヘアコサージュ",
+      71: "ローズガラスプリンセス",
+      73: "羽衣プリンセス",
+      75: "トロピカルバスケットワンショルダー",
+      77: "トロピカルバスケットスカート",
+      79: "トロピカルバスケットシューズ",
+      81: "トロピカルバスケットカチューシャ",
+      98: "クララキャロル"
+    };
+    const parallelNumbers = Object.keys(parallelNames).map(Number);
     const withParallels = [...loaded];
     for (const number of parallelNumbers) {
       const parallelId = "E2-" + number + "P";
-      const base = loaded.find(card =>
-        card.setKey === "e2" &&
-        Number(card.id.replace(/^E2-0?/, "")) === number
-      );
       withParallels.push({
         id: parallelId,
-        name: (base?.name || ("カード " + number)) + "（パラレル）",
+        name: parallelNames[number] + "（パラレル）",
         image: "./images/2nd/E2-" + number + "P.webp",
         setKey: "e2"
       });
