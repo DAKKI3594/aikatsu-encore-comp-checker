@@ -457,7 +457,7 @@ async function reloadSheet() {
       }
     }
 
-    // 2弾パラレルカード（画像は後日追加・通常カードの後ろにまとめて表示）
+    // 2弾パラレルカード（画像をGitHub Pagesから読み込み）
     const parallelNumbers = [42,43,44,45,66,67,68,69,18,40,41,64,65,85];
     const withParallels = [...loaded];
     for (const number of parallelNumbers) {
@@ -469,7 +469,7 @@ async function reloadSheet() {
       withParallels.push({
         id: parallelId,
         name: (base?.name || ("カード " + number)) + "（パラレル）",
-        image: "",
+        image: "./images/2nd/E2-" + number + "P.webp",
         setKey: "e2"
       });
     }
