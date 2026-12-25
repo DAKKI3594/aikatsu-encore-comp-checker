@@ -1,0 +1,49 @@
+name: Publish Encore parallel images
+on:
+  push:
+    paths:
+      - 'アンコール.zip'
+      - 'index.html'
+      - '.github/workflows/publish-parallel-images.yml'
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Extract the 14 second-set parallel images
+        run: |
+          python - <<'PY'
+          import zipfile, re, os, pathlib, sys
+          archive = 'アンコール.zip'
+          wanted = [18,41,43,45,47,49,51,71,73,75,77,79,81,98]
+          out = pathlib.Path('images/2nd')
+          out.mkdir(parents=True, exist_ok=True)
+          found = {}
+          with zipfile.ZipFile(archive) as z:
+              for name in z.namelist():
+                  base = name.rsplit('/',1)[-1]
+                  m = re.fullmatch(r'file_(\d+)@[^/]+\.webp', base, re.I)
+                  if not m or '__MACOSX' in name or '/002_2' not in name:
+                      continue
+                  num = int(m.group(1)) // 1000
+                  if num in wanted and num not in found:
+                      found[num] = z.read(name)
+          missing = sorted(set(wanted) - set(found))
+          if missing:
+              raise SystemExit('Missing parallel image prefixes: ' + ', '.join(map(str, missing)))
+          for num, data in found.items():
+              (out / f'E2-{num}P.webp').write_bytes(data)
+          print(f'Published {len(found)} parallel images')
+          PY
+      - name: Commit generated images
+        run: |
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add images/2nd
+          git commit -m "Publish 2nd set parallel images" || exit 0
+          git push
